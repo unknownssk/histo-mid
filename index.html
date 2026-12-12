@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Histology Midterm Exam (50 Questions)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .option-btn {
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+    .option-btn:not(:disabled):active {
+      transform: scale(0.996);
+    }
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-950">
+
+  <!-- ==================== STICKY TOP EXAM HEADER ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-snug">
+              Histology Midterm Exam (50 Questions)
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-slate-400">
+              Histology Midterm Exam &bull; 10 Easy, 25 Medium &amp; 15 Hard Questions
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Progress Pills (Exam Mode) -->
+        <div id="headerStatsGroup" class="flex flex-wrap items-center justify-between lg:justify-end gap-2 pt-1.5 lg:pt-0 border-t lg:border-t-0 border-slate-800 shrink-0">
+          <span id="questionPositionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300">
+            Question 1 of 50
+          </span>
+          <span id="submittedCountPill" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-700/60 text-xs font-semibold text-indigo-200">
+            0 / 50 Answered
+          </span>
+          <span id="liveScorePill" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-700/60 text-xs font-semibold text-emerald-200">
+            Score: 0 / 0
+          </span>
+        </div>
+      </div>
+
+      <!-- Continuous Progress Bar -->
+      <div id="headerProgressTrack" class="mt-3 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="headerProgressFill" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 2.0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Storage Warning Banner -->
+    <div id="errBanner" class="hidden mb-5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 px-4 py-3 text-xs sm:text-sm font-semibold" role="alert">
+      Warning: Browser storage (localStorage) is blocked or unavailable; progress will not persist across reloads.
+    </div>
+
+    <!-- Resume Saved Session Banner -->
+    <div id="resBanner" class="hidden mb-5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-950 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <span id="resText" class="text-xs sm:text-sm font-semibold">Saved progress found.</span>
+      <button id="resBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+        Resume
+      </button>
+    </div>
+
+    <!-- ==================== 1. SINGLE-QUESTION EXAM VIEW ==================== -->
+    <section id="examView" class="space-y-5">
+
+      <!-- Top Utility Toolbar: Question Grid Toggle, Shortcuts & Reset Exam -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="toggleNavigatorBtn"
+          type="button"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span id="toggleNavigatorLabel">Question Grid (1–50)</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500">
+            Keys:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">A–E</kbd> /
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">1–5</kbd> select •
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono text-[11px]">Enter</kbd> submit/next
+          </span>
+
+          <button
+            id="viewResultsHeaderBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            View Results
+          </button>
+
+          <button
+            id="topResetBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-700 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 transition focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator Grid (1–50) -->
+      <div id="navigatorDrawer" class="hidden bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800">Jump to Question (1–50)</h2>
+          <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Unanswered
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-100 border border-blue-400 inline-block"></span> Selected
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Locked Correct
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Locked Wrong
+            </span>
+          </div>
+        </div>
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <!-- Active Question Card -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Top Metadata Bar -->
+        <div class="bg-slate-50/90 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cardNumberBadge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Question 1 of 50
+            </span>
+            <span id="cardDifficultyBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold">
+              Easy
+            </span>
+            <span id="cardTopicBadge" class="hidden px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+            </span>
+          </div>
+
+          <div id="cardLockStatusBadge" class="text-xs font-medium text-slate-500">
+            Select an option below
+          </div>
+        </div>
+
+        <!-- Question Stem & Interactive Options Body -->
+        <div class="p-5 sm:p-8">
+          <p id="questionStemText" class="text-base sm:text-[17px] text-slate-900 font-medium leading-relaxed mb-6"></p>
+
+          <!-- Options List (A–E) -->
+          <div id="optionsList" class="space-y-3" role="radiogroup" aria-labelledby="questionStemText"></div>
+
+          <!-- Pre-Submission Helper Prompt -->
+          <div id="selectionHintBar" class="mt-4 min-h-[22px] flex items-center justify-between text-xs">
+            <span id="selectionHintText" class="text-slate-500"></span>
+          </div>
+
+          <!-- Post-Submission Immediate Feedback & Explanation Panel -->
+          <div id="feedbackContainer" class="hidden mt-6 space-y-4 animate-reveal">
+            <!-- Correct / Incorrect Status Banner -->
+            <div id="feedbackBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="feedbackBannerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+                <div>
+                  <p id="feedbackBannerTitle" class="text-sm sm:text-base font-bold"></p>
+                  <p id="feedbackBannerSub" class="text-xs sm:text-sm opacity-90"></p>
+                </div>
+              </div>
+              <span id="feedbackPageBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-800 border border-slate-300/80 shrink-0 shadow-2xs">
+              </span>
+            </div>
+
+            <!-- Detailed Explanation Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                <p class="text-xs sm:text-sm font-bold text-slate-900">
+                  Correct Answer: <span id="explanationCorrectAnswer" class="text-emerald-700"></span>
+                </p>
+                <span id="explanationPagePill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold">
+                </span>
+              </div>
+              <p id="explanationBodyText" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Bottom Navigation & Action Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-7 py-4 flex items-center justify-between gap-3">
+          <button
+            id="prevQuestionBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition"
+          >
+            ← Previous
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Submit Answer Button (Shown before current question is submitted) -->
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-2xs transition"
+            >
+              Submit Answer
+            </button>
+
+            <!-- Next Question Button (Shown after current question is submitted when not all submitted) -->
+            <button
+              id="nextQuestionBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-2xs transition"
+            >
+              Next Question →
+            </button>
+
+            <!-- Finish & View Score Button (Shown on last question after submit, or whenever all are submitted) -->
+            <button
+              id="finishScoreBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs transition"
+            >
+              Finish &amp; View Score →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 2. FINAL SCORE DASHBOARD VIEW ==================== -->
+    <section id="resultsView" class="hidden space-y-6">
+
+      <!-- Top Score Banner Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-6 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-2.5">
+              Final Exam Score Report
+            </span>
+            <div class="flex items-baseline gap-3.5">
+              <h2 id="finalScoreHeadline" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                0 / 50
+              </h2>
+              <span id="finalPercentageBadge" class="px-3 py-1 rounded-full bg-white/10 text-teal-300 text-base sm:text-lg font-bold">
+                0%
+              </span>
+            </div>
+            <p id="finalPerformanceNote" class="text-sm text-slate-300 mt-2">
+              Performance breakdown across difficulty tiers.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              id="backToQuestionsBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            >
+              ← Return to Questions
+            </button>
+            <button
+              id="retakeExamBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition"
+            >
+              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Retake Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty Breakdown & Response Summary -->
+        <div id="breakdownGrid" class="p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200">
+        </div>
+
+        <!-- Topic Breakdown (Shown only if questions carry topic labels) -->
+        <div id="topicBreakdownSection" class="hidden p-5 sm:p-7 bg-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3.5">Topic Breakdown</h3>
+          <div id="topicBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Questions You Got Wrong Dedicated Review Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">
+            Questions You Got Wrong (<span id="wrongCountHeading">0</span>)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Every missed or unsubmitted item listed in numerical order with your choice, correct answer, and source page reference.
+          </p>
+        </div>
+      </div>
+
+      <div id="wrongReviewCards" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (No browser alert/confirm) ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-reveal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="customModalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="customModalBody" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="customModalActions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT QUESTION BANK & APP CONTROLLER ==================== -->
+  <script>
+    const STORAGE_KEY = "histology_mid_exam_v1";
+    const EXAM_SUBTITLE = "Histology Midterm Exam • 10 Easy, 25 Medium & 15 Hard Questions";
+    const LETTERS = ["A", "B", "C", "D", "E"];
+    const DIFFICULTY_LEVELS = ["Easy", "Medium", "Hard"];
+
+    const QUESTIONS = [
+      {"id": 1, "difficulty": "Hard", "stem": "Which membrane potential change occurs at an inhibitory chemical synapse?", "options": ["Widening of the 20 nm synaptic cleft", "Postsynaptic membrane hyperpolarization", "Presynaptic axon terminal hyperpolarization", "Sustained postsynaptic depolarization", "Postsynaptic membrane depolarization"], "correct": 1, "explanation": "Opening of postsynaptic ion channels causes depolarization in an excitatory synapse and hyperpolarization in an inhibitory synapse.", "page": "p. 24"},
+      {"id": 2, "difficulty": "Medium", "stem": "Which structure is absent at a node of Ranvier in a peripheral myelinated fiber?", "options": ["Underlying axonal plasma membrane", "Overlapping Schwann cell processes", "Outer endoneurial connective tissue", "Basal lamina of the Schwann cells", "Compact lipoprotein myelin sheath"], "correct": 4, "explanation": "A node of Ranvier is the gap between adjacent Schwann cells; it lacks a myelin sheath and is covered only by Schwann cell processes.", "page": "p. 16"},
+      {"id": 3, "difficulty": "Medium", "stem": "What is the diameter of neuronal neurofilaments compared with microtubules?", "options": ["6 nm versus 24 nm", "10 nm versus 6 nm", "10 nm versus 24 nm", "6 nm versus 10 nm", "24 nm versus 10 nm"], "correct": 2, "explanation": "Neurofilaments (intermediate filaments) measure 10 nm in diameter, microfilaments measure 6 nm, and microtubules measure 24 nm.", "page": "p. 8"},
+      {"id": 4, "difficulty": "Medium", "stem": "How is the unmyelinated nerve fiber arranged inside a Meissner's corpuscle?", "options": ["Straight central core inside onion lamellae", "Spiral or zigzag course among flat cells", "Coiled rings around hair follicle shafts", "Expanded disc beneath basal epidermis", "Branched network among collagen bundles"], "correct": 1, "explanation": "In a pear-shaped Meissner's corpuscle, the unmyelinated fiber enters the lower pole and follows a spiral or zigzag course among flattened transverse cells.", "page": "p. 32"},
+      {"id": 5, "difficulty": "Hard", "stem": "During PNS myelination, which membrane layer is termed the internal mesaxon?", "options": ["Cell membrane layer touching Schwann cell", "Axolemma exposed at a node of Ranvier", "Cell membrane layer touching the axon", "Nuclear envelope of the Schwann cell", "Basal lamina external to Schwann cell"], "correct": 2, "explanation": "During Schwann cell rotation, the membrane layer in contact with the axon is the internal mesaxon, while that contacting the Schwann cell is the external mesaxon.", "page": "p. 16"},
+      {"id": 6, "difficulty": "Medium", "stem": "How do Golgi type I neurons differ from Golgi type II neurons?", "options": ["Large cell bodies with long axons", "Flask-shaped bodies with no axons", "Small cell bodies with short axons", "Spindle cell bodies with two poles", "Round cell bodies with T-processes"], "correct": 0, "explanation": "Golgi type I neurons are large nerve cells with long axons (such as cortical pyramidal cells), whereas Golgi type II neurons are small with short axons.", "page": "pp. 11-12"},
+      {"id": 7, "difficulty": "Hard", "stem": "Which organelle extends abundantly from the neuronal soma into both axons and dendrites?", "options": ["Perinuclear Golgi apparatus", "Smooth endoplasmic reticulum", "Centriolar microtubule pairs", "Rough endoplasmic reticulum", "Ribosome-studded cisternae"], "correct": 1, "explanation": "Most neurons possess abundant smooth endoplasmic reticulum (SER) extending into axons and dendrites, possibly aiding synaptic vesicle transport.", "page": "p. 7"},
+      {"id": 8, "difficulty": "Medium", "stem": "When does retrograde degeneration begin in the soma after peripheral axon injury?", "options": ["Within 48 hours of injury", "Within 24 hours of injury", "After 14 days of injury", "Within 6 hours of injury", "After 7 days of injury"], "correct": 0, "explanation": "Retrograde degeneration occurs in the cell body of the injured axon and starts within 48 hours, whereas Wallerian degeneration starts within 24 hours.", "page": "pp. 28-29"},
+      {"id": 9, "difficulty": "Hard", "stem": "How do axons appear when a peripheral nerve trunk is stained with silver stain?", "options": ["Specifically brown", "Basophilic blue", "Unstained clear", "Acidophilic pink", "Specifically black"], "correct": 0, "explanation": "After silver staining of a nerve trunk, axons appear specifically brown, whereas osmic acid stains myelin black and leaves axons unstained.", "page": "p. 18"},
+      {"id": 10, "difficulty": "Easy", "stem": "Which cell shape is NOT listed under morphological classification of neurons?", "options": ["Stellate cell", "Pyramidal cell", "Polygonal cell", "Fusiform cell", "Pyriform cell"], "correct": 3, "explanation": "Neurons classified by soma shape include pyramidal, pyriform, and polygonal (stellate) cells, whereas fusiform describes Ruffini corpuscles.", "page": "p. 11"},
+      {"id": 11, "difficulty": "Medium", "stem": "How do autonomic ganglion neurons differ from sensory ganglion neurons?", "options": ["Small, equal size, with eccentric nuclei", "Pseudounipolar with thick CT capsule", "Large, variable size, with central nuclei", "Surrounded by numerous satellite cells", "Arranged in groups with no synapses"], "correct": 0, "explanation": "Autonomic ganglia contain small multipolar neurons of nearly equal size distributed throughout the ganglion, with eccentric nuclei and few satellite cells.", "page": "pp. 21-22"},
+      {"id": 12, "difficulty": "Medium", "stem": "Which structure is NOT a component of the blood-brain barrier?", "options": ["Basal lamina of the endothelial cells", "Tight junctions between endothelial cells", "Perivascular feet of astrocyte processes", "Continuous capillary endothelial cells", "Simple cuboidal ependymal epithelium"], "correct": 4, "explanation": "The blood-brain barrier consists of continuous capillary endothelium with tight junctions, endothelial basal lamina, and astrocyte foot processes.", "page": "p. 41"},
+      {"id": 13, "difficulty": "Medium", "stem": "Why does the pia mater not come into direct contact with CNS neural tissue?", "options": ["An adipose epidural cushion lies between them", "A thick periosteal collagen sheet intervenes", "A continuous subdural fluid film separates them", "A fenestrated endothelial layer separates them", "A thin layer of neuroglial processes intervenes"], "correct": 4, "explanation": "The pia mater does not directly contact neural tissue because a thin layer of neuroglial processes is always interposed between them.", "page": "p. 39"},
+      {"id": 14, "difficulty": "Medium", "stem": "How do fibrous astrocytes differ from protoplasmic astrocytes?", "options": ["Possess apical cilia that circulate CSF", "Reside in white matter with long processes", "Reside in gray matter with short processes", "Arise from bone marrow blood monocytes", "Form myelin sheaths around CNS axons"], "correct": 1, "explanation": "Fibrous astrocytes reside in CNS white matter and have long, sparsely branched cylindrical processes rich in intermediate filaments.", "page": "pp. 25-26"},
+      {"id": 15, "difficulty": "Easy", "stem": "Which organelle is normally absent from mature non-dividing nerve cells?", "options": ["Microtubules", "Ribosomes", "Lysosomes", "Mitochondria", "Centrioles"], "correct": 4, "explanation": "Centrioles are absent in mature nerve cells because these neurons have lost the ability to divide.", "page": "p. 8"},
+      {"id": 16, "difficulty": "Hard", "stem": "Which activity is NOT performed by neuroglial cells?", "options": ["Performing metabolic activity", "Protecting adjacent neurons", "Forming CNS myelin sheaths", "Conducting nerve impulses", "Providing mechanical support"], "correct": 3, "explanation": "Neuroglial cells provide metabolic activity, mechanical support, and protection, but they do not synapse with other cells or conduct impulses.", "page": "p. 25"},
+      {"id": 17, "difficulty": "Easy", "stem": "Which basic dye is specifically noted for staining Nissl bodies in the neuron soma?", "options": ["Sudan black lipid stain", "Osmium tetroxide stain", "Toluidine blue stain", "Ammoniacal silver stain", "Acidic eosin counterstain"], "correct": 2, "explanation": "Nissl bodies are basophilic granules in the neuronal cytoplasm that stain well with basic stains such as toluidine blue.", "page": "p. 6"},
+      {"id": 18, "difficulty": "Medium", "stem": "How do sensory impulses travel through a spinal dorsal root ganglion neuron?", "options": ["From multipolar dendrites to single axon", "From central axon to peripheral dendrite", "From peripheral to central process directly", "Through satellite cells into blood vessels", "Across an axo-somatic synapse on the cell body"], "correct": 2, "explanation": "In spinal ganglia, impulses pass directly from the peripheral process to the central process without passing through the nerve cell body.", "page": "p. 20"},
+      {"id": 19, "difficulty": "Easy", "stem": "Which compound is NOT listed among the main chemical neurotransmitters in the text?", "options": ["Serotonin", "Dopamine", "Norepinephrine", "Glutamate", "Acetylcholine"], "correct": 3, "explanation": "The text lists acetylcholine, serotonin, and catecholamines (dopamine, epinephrine, and norepinephrine) as the main neurotransmitters.", "page": "p. 24"},
+      {"id": 20, "difficulty": "Easy", "stem": "How does CNS gray matter differ histologically from CNS white matter?", "options": ["Gray has cell bodies; white has myelinated fibers", "Gray has ependymal cells; white has satellite cells", "Gray has fibrous astrocytes; white has protoplasmic", "Gray has myelinated axons; white has unmyelinated", "Gray has Schwann cells; white has oligodendrocytes"], "correct": 0, "explanation": "Histologically, gray matter contains nerve cell bodies and unmyelinated nerve fibers, whereas white matter contains myelinated nerve fibers.", "page": "p. 36"},
+      {"id": 21, "difficulty": "Medium", "stem": "What is the embryological origin of microglial cells in the central nervous system?", "options": ["Mesenchymal pia mater", "Neural crest ectoderm", "Neural tube neuroectoderm", "Ventricular ependyma", "Bone marrow monocytes"], "correct": 4, "explanation": "Microglia arise in the bone marrow from monocytes as part of the mononuclear phagocytic system and act as phagocytic and antigen-presenting cells.", "page": "p. 26"},
+      {"id": 22, "difficulty": "Hard", "stem": "What forms the oblique clefts of Schmidt-Lanterman within the myelin sheath?", "options": ["Spaces filled with endoneurial fluid", "Invaginations of the axonal plasma membrane", "Bundles of longitudinal neurofilaments", "Remnants of myelin-forming cell cytoplasm", "Fused outer leaflets of basal lamina"], "correct": 3, "explanation": "Clefts of Schmidt-Lanterman are oblique remnants of myelin-forming cell cytoplasm between myelin lamellae that conduct nutrition inward.", "page": "p. 14"},
+      {"id": 23, "difficulty": "Medium", "stem": "Which feature is characteristic of sensory ganglia rather than autonomic ganglia?", "options": ["Scanty perineuronal satellite cells", "Thin and richly vascularized CT capsule", "Absence of synapses inside the ganglion", "Eccentric vesicular neuronal nuclei", "Small multipolar neurons of equal caliber"], "correct": 2, "explanation": "Sensory ganglia contain large pseudounipolar neurons with central nuclei, numerous satellite cells, a thick capsule, and no synapses.", "page": "pp. 20, 22"},
+      {"id": 24, "difficulty": "Hard", "stem": "Where are rare true unipolar neurons located in vertebrates?", "options": ["Posterior gray horn of the spinal cord", "Sympathetic paravertebral chain ganglia", "Spiral cochlear ganglion of inner ear", "Mesencephalic nucleus of trigeminal nerve", "Olfactory neuroepithelium of nasal cavity"], "correct": 3, "explanation": "True unipolar neurons have a single process and are rare in vertebrates, occurring in the mesencephalic nucleus of the trigeminal nerve.", "page": "p. 10"},
+      {"id": 25, "difficulty": "Medium", "stem": "What is the width of the synaptic cleft in a typical chemical synapse?", "options": ["24 nm", "10 nm", "20 nm", "0.2 mm", "6 nm"], "correct": 2, "explanation": "The synaptic cleft is a gap measuring 20 nm wide between the presynaptic and postsynaptic membranes across which neurotransmitters diffuse.", "page": "p. 23"},
+      {"id": 26, "difficulty": "Hard", "stem": "Which structure is a circumventricular organ with fenestrated capillaries outside the BBB?", "options": ["Cerebellar Purkinje layer", "Dorsal root ganglion", "Subfornical organ", "Substantia nigra", "Anterior spinal horn"], "correct": 2, "explanation": "Circumventricular organs have fenestrated capillaries outside the BBB and include the neurohypophysis/median eminence, area postrema, OVLT, and subfornical organ.", "page": "p. 43"},
+      {"id": 27, "difficulty": "Medium", "stem": "Which neuron shape characterizes Purkinje cells of the cerebellar cortex?", "options": ["Large flask-shaped pyriform cell", "Rounded dorsal root T-shaped cell", "Angular polygonal stellate cell", "Spindle-shaped bipolar nerve cell", "Triangular cortical pyramidal cell"], "correct": 0, "explanation": "Purkinje cells of the cerebellum are classified by soma shape as large, flask-shaped pyriform neurons.", "page": "p. 11"},
+      {"id": 28, "difficulty": "Easy", "stem": "Which glial cell forms the myelin sheath around axons in the central nervous system?", "options": ["Schwann cell", "Oligodendrocyte", "Ependymal cell", "Fibrous astrocyte", "Satellite cell"], "correct": 1, "explanation": "Oligodendrocytes myelinate axons in the CNS, whereas Schwann cells myelinate axons in the peripheral nervous system.", "page": "p. 15"},
+      {"id": 29, "difficulty": "Medium", "stem": "Which neuronal region is an exception that lacks basophilic Nissl bodies?", "options": ["The rough endoplasmic zone", "The central soma cytoplasm", "The basal dendritic trunk", "The apical dendritic shaft", "The conical axon hillock"], "correct": 4, "explanation": "Nissl bodies occur throughout the soma and dendrites except in the axon hillock and axon, around the nucleus, and at the cell periphery.", "page": "p. 7"},
+      {"id": 30, "difficulty": "Hard", "stem": "What type of epithelium covers the connective tissue core of the choroid plexus?", "options": ["Transitional umbrella cells with tight junctions", "Simple squamous endothelial cells with pores", "Simple cuboidal or columnar with microvilli", "Stratified squamous non-keratinized cells", "Pseudostratified ciliated columnar cells"], "correct": 2, "explanation": "The choroid plexus consists of pia mater folds with a vascular CT core covered by simple cuboidal or columnar ependymal cells with many microvilli.", "page": "p. 39"},
+      {"id": 31, "difficulty": "Medium", "stem": "Which feature distinguishes the axon from dendrites in a typical neuron?", "options": ["Constant diameter with right-angle collaterals", "Irregular contour with dendritic gemmules", "Centripetal conduction toward the cell body", "Tapering diameter with acute-angle arborization", "Abundant ribosomes throughout its axoplasm"], "correct": 0, "explanation": "An axon is single, thin with a constant diameter and regular contour, and gives few collateral branches arising at right angles.", "page": "p. 9"},
+      {"id": 32, "difficulty": "Medium", "stem": "How does a myelinated peripheral nerve fiber appear after routine H&E staining?", "options": ["Pink acidophilic axon inside a clear space", "Unstained clear axon inside a black annulus", "Black stained axon inside a clear ring", "Blue basophilic axon inside a pink sheath", "Brown stained axon inside a blue sheath"], "correct": 0, "explanation": "H&E dissolves the lipid myelin sheath so it appears as an unstained empty space around the acidophilic (pink) axon.", "page": "pp. 15, 18"},
+      {"id": 33, "difficulty": "Easy", "stem": "Which sensory receptor is NOT an encapsulated nerve ending?", "options": ["Ruffini corpuscle", "Krause end bulb", "Merkel's disc", "Meissner's corpuscle", "Pacinian corpuscle"], "correct": 2, "explanation": "Non-encapsulated receptors include free nerve endings, peritrichial nerve endings, and Merkel's discs; the others are encapsulated.", "page": "p. 31"},
+      {"id": 34, "difficulty": "Medium", "stem": "What structure is formed at the convoluted beginning of a pseudounipolar neuron process?", "options": ["A perivascular foot on a capillary", "A dendritic spine acting as a synapse", "A terminal bulb filled with vesicles", "A conical axon hillock lacking Nissl", "A coiled glomerulus before T-division"], "correct": 4, "explanation": "In dorsal root ganglia, the single process of a pseudounipolar neuron is convoluted at its start to form a glomerulus before dividing in an inverted T-shape.", "page": "p. 10"},
+      {"id": 35, "difficulty": "Hard", "stem": "How does the connective tissue capsule of sensory ganglia compare with autonomic ganglia?", "options": ["Lined by ciliated cells", "Continuous with pia mater", "Double-layered with fat", "Thick and poorly vascular", "Thin and richly vascular"], "correct": 3, "explanation": "According to the ganglia comparison table, sensory ganglia have a thick, poorly vascular capsule, while autonomic ganglia have a thin, vascular capsule.", "page": "p. 22"},
+      {"id": 36, "difficulty": "Easy", "stem": "Which connective tissue sheath surrounds each individual fascicle of a nerve trunk?", "options": ["Neurolemma", "Endoneurium", "Pachymeninx", "Epineurium", "Perineurium"], "correct": 4, "explanation": "A peripheral nerve trunk is divided into bundles (fascicles), and each fascicle is surrounded by perineurium.", "page": "p. 18"},
+      {"id": 37, "difficulty": "Medium", "stem": "How do dendrites differ from an axon in organelle content and branching angle?", "options": ["Contain Golgi stacks and arise at right angles", "Contain Nissl bodies and arise at acute angles", "Contain myelin lamellae and show smooth contour", "Lack neurofibrils and branch only at their tip", "Lack mitochondria and maintain constant width"], "correct": 1, "explanation": "Dendrites contain all soma structures except the Golgi complex (so Nissl bodies are present) and arise at acute angles with extensive branching.", "page": "p. 9"},
+      {"id": 38, "difficulty": "Hard", "stem": "Which stain demonstrates a well-developed Golgi complex around the neuronal nucleus?", "options": ["H&E stain", "Osmic acid", "Toluidine blue", "Silver stain", "Sudan black"], "correct": 3, "explanation": "By silver stain, a well-developed Golgi complex can be demonstrated around the nucleus in the central perikaryon.", "page": "p. 7"},
+      {"id": 39, "difficulty": "Easy", "stem": "Which pair of cell types forms the two histological classes of nervous tissue?", "options": ["Contractile myocytes and secretory ependymal cells", "Myelinating Schwann cells and capsular fibroblasts", "Phagocytic microglia and vascular endothelial cells", "Impulse-conducting neurons and supporting neuroglia", "Sensory receptor cells and autonomic ganglion cells"], "correct": 3, "explanation": "Histologically, nervous tissue consists of neurons that conduct electrical impulses and neuroglia that support and protect neurons.", "page": "p. 6"},
+      {"id": 40, "difficulty": "Medium", "stem": "At what rate do regenerating axon sprouts grow through the syncytial Schwann cell tube?", "options": ["20 to 60 μm per day", "3 to 5 mm per day", "1 to 2 cm per day", "0.2 to 2 mm per day", "10 to 15 mm per day"], "correct": 1, "explanation": "Axon sprouts arise from the proximal stump and grow across the gap into the syncytial Schwann cell tube at a rate of 3-5 mm/day.", "page": "p. 30"},
+      {"id": 41, "difficulty": "Easy", "stem": "Which neuroglial cell lines the brain ventricles and central canal of the spinal cord?", "options": ["Fibrous astrocyte", "Satellite cell", "Oligodendrocyte", "Microglial cell", "Ependymal cell"], "correct": 4, "explanation": "Ependymal cells are cuboidal cells (ciliated in certain brain regions) that line the ventricles and central canal and secrete CSF.", "page": "p. 26"},
+      {"id": 42, "difficulty": "Medium", "stem": "Which condition impairs rather than enhances peripheral nerve regeneration?", "options": ["Local wound infection", "Small gap between stumps", "Intact neurolemma sheath", "Surgical end approximation", "Partial nerve cutting"], "correct": 0, "explanation": "Absence of infection enhances regeneration because infection induces fibrous tissue that fills the gap between the two cut ends.", "page": "p. 30"},
+      {"id": 43, "difficulty": "Medium", "stem": "Which ionic event triggers synaptic vesicles to fuse with the presynaptic membrane?", "options": ["Sodium efflux from postsynaptic spines", "Calcium influx into the axon terminal", "Calcium exit from the Golgi complex", "Potassium influx into synaptic cleft", "Chloride entry into the terminal bulb"], "correct": 1, "explanation": "Depolarization of the axon terminal membrane causes Ca++ to enter the ending, triggering synaptic vesicles to fuse with the presynaptic membrane.", "page": "pp. 23-24"},
+      {"id": 44, "difficulty": "Hard", "stem": "What triggers transneuronal degeneration in an uninjured downstream neuron?", "options": ["Excessive swelling of its own perikaryon", "Loss of its sole synaptic afferent connection", "Invasion of macrophages at the injured node", "Wound infection forming a fibrous scar barrier", "Direct transection of its distal myelinated axon"], "correct": 1, "explanation": "Transneuronal degeneration occurs in a neuron that has only a single synaptic connection with a dead neuron and is deprived of afferent impulses.", "page": "p. 30"},
+      {"id": 45, "difficulty": "Hard", "stem": "How many concentric fibroblast lamellae surround the axon in a Pacinian corpuscle?", "options": ["2 to 4 concentric lamellae", "80 to 120 concentric lamellae", "5 to 10 concentric lamellae", "20 to 60 concentric lamellae", "10 to 15 concentric lamellae"], "correct": 3, "explanation": "A Pacinian corpuscle resembles a sliced onion with a central axon surrounded by 20 to 60 concentric lamellae of flat modified fibroblasts.", "page": "p. 33"},
+      {"id": 46, "difficulty": "Hard", "stem": "Which structure is absent from the cytoplasm of both the axon and dendrites?", "options": ["Golgi complex", "Neurofibrils", "Nissl granules", "Mitochondria", "Smooth ER"], "correct": 0, "explanation": "According to the comparison table, neither axons nor dendrites contain a Golgi complex, whereas dendrites do contain Nissl granules.", "page": "p. 9"},
+      {"id": 47, "difficulty": "Hard", "stem": "Which neuronal inclusion increases with age as an accumulated product of lysosomal activity?", "options": ["Perinuclear lipid droplets", "Basophilic Nissl bodies", "Glycogen granules", "Lipofuscin granules", "Melanin granules"], "correct": 3, "explanation": "Lipofuscin granules increase in number with age and represent the accumulated product of lysosomal activity.", "page": "p. 8"},
+      {"id": 48, "difficulty": "Medium", "stem": "What is the typical length of an inter-nodal segment between two nodes of Ranvier?", "options": ["3 to 5 mm", "0.2 to 2 mm", "5 to 150 μm", "1 to 2 cm", "20 to 60 μm"], "correct": 1, "explanation": "The distance between two successive nodes of Ranvier is called the inter-nodal segment and measures 0.2 to 2 mm in length.", "page": "p. 14"},
+      {"id": 49, "difficulty": "Medium", "stem": "Which nerve fiber class is myelinated but lacks a neurolemmal sheath?", "options": ["Postganglionic sympathetic fibers", "Somatic peripheral nerves", "Fibers of CNS gray matter", "Dorsal root ganglion fibers", "Fibers of CNS white matter"], "correct": 4, "explanation": "Oligodendrocyte cytoplasm does not form a neurolemmal sheath, so CNS white matter fibers are myelinated without a neurolemma.", "page": "pp. 16-17"},
+      {"id": 50, "difficulty": "Medium", "stem": "Which axonal segment lies between the axon hillock and the start of myelination?", "options": ["Axon proper", "Inter-nodal segment", "Initial segment", "Internal mesaxon", "Terminal button"], "correct": 2, "explanation": "The initial segment is the unmyelinated portion of the axon between the end of the axon hillock and the beginning of myelination.", "page": "p. 13"}
+    ];
+
+    /**
+     * Difficulty Badge & Progress Bar Style Mapping
+     */
+    function getDifficultyStyle(diff) {
+      if (diff === "Easy") {
+        return {
+          badgeClass: "bg-teal-100 text-teal-900 border border-teal-200",
+          pillClass: "bg-teal-100 text-teal-900",
+          pctClass: "text-teal-700",
+          barClass: "bg-teal-500"
+        };
+      }
+      if (diff === "Medium") {
+        return {
+          badgeClass: "bg-amber-100 text-amber-900 border border-amber-200",
+          pillClass: "bg-amber-100 text-amber-900",
+          pctClass: "text-amber-700",
+          barClass: "bg-amber-500"
+        };
+      }
+      return {
+        badgeClass: "bg-rose-100 text-rose-900 border border-rose-200",
+        pillClass: "bg-rose-100 text-rose-900",
+        pctClass: "text-rose-700",
+        barClass: "bg-rose-600"
+      };
+    }
+
+    /**
+     * Application State (Persisted to localStorage)
+     */
+    const state = {
+      currentIndex: 0,
+      selected: {},      // { [questionId]: 0 | 1 | 2 | 3 | 4 }
+      submitted: {},     // { [questionId]: true }
+      score: 0,
+      isNavigatorOpen: false,
+      isFinalView: false
+    };
+
+    function computeScore() {
+      let s = 0;
+      QUESTIONS.forEach((q) => {
+        if (state.submitted[q.id] && state.selected[q.id] === q.correct) {
+          s++;
+        }
+      });
+      state.score = s;
+      return s;
+    }
+
+    function showStorageError() {
+      const banner = document.getElementById("errBanner");
+      if (banner) banner.classList.remove("hidden");
+    }
+
+    /**
+     * Load Saved State from localStorage
+     */
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.currentIndex === "number" && parsed.currentIndex >= 0 && parsed.currentIndex < QUESTIONS.length) {
+            state.currentIndex = parsed.currentIndex;
+          } else if (typeof parsed.current === "number" && parsed.current >= 0 && parsed.current < QUESTIONS.length) {
+            state.currentIndex = parsed.current;
+          }
+          if (parsed.selected && typeof parsed.selected === "object") {
+            state.selected = parsed.selected;
+          }
+          if (parsed.submitted && typeof parsed.submitted === "object") {
+            state.submitted = parsed.submitted;
+          }
+          if (typeof parsed.isFinalView === "boolean") {
+            state.isFinalView = parsed.isFinalView;
+          } else if (typeof parsed.finished === "boolean") {
+            state.isFinalView = parsed.finished;
+          }
+          computeScore();
+          const hasAnyAnswer = Object.keys(state.selected).length > 0;
+          const hasAnySubmitted = Object.keys(state.submitted).length > 0;
+          return hasAnyAnswer || hasAnySubmitted || state.currentIndex > 0 || state.isFinalView;
+        }
+      } catch (err) {
+        showStorageError();
+      }
+      return false;
+    }
+
+    /**
+     * Save Current State to localStorage
+     */
+    function saveStateToStorage() {
+      computeScore();
+      try {
+        const payload = {
+          currentIndex: state.currentIndex,
+          selected: state.selected,
+          submitted: state.submitted,
+          score: state.score,
+          isFinalView: state.isFinalView
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        showStorageError();
+      }
+    }
+
+    /**
+     * DOM Element References
+     */
+    const els = {
+      resBanner: document.getElementById("resBanner"),
+      resText: document.getElementById("resText"),
+      resBtn: document.getElementById("resBtn"),
+
+      headerSubtitle: document.getElementById("headerSubtitle"),
+      headerStatsGroup: document.getElementById("headerStatsGroup"),
+      questionPositionPill: document.getElementById("questionPositionPill"),
+      submittedCountPill: document.getElementById("submittedCountPill"),
+      liveScorePill: document.getElementById("liveScorePill"),
+      headerProgressTrack: document.getElementById("headerProgressTrack"),
+      headerProgressFill: document.getElementById("headerProgressFill"),
+
+      examView: document.getElementById("examView"),
+      toggleNavigatorBtn: document.getElementById("toggleNavigatorBtn"),
+      toggleNavigatorLabel: document.getElementById("toggleNavigatorLabel"),
+      viewResultsHeaderBtn: document.getElementById("viewResultsHeaderBtn"),
+      topResetBtn: document.getElementById("topResetBtn"),
+      navigatorDrawer: document.getElementById("navigatorDrawer"),
+      navigatorGrid: document.getElementById("navigatorGrid"),
+
+      cardNumberBadge: document.getElementById("cardNumberBadge"),
+      cardDifficultyBadge: document.getElementById("cardDifficultyBadge"),
+      cardTopicBadge: document.getElementById("cardTopicBadge"),
+      cardLockStatusBadge: document.getElementById("cardLockStatusBadge"),
+      questionStemText: document.getElementById("questionStemText"),
+      optionsList: document.getElementById("optionsList"),
+      selectionHintText: document.getElementById("selectionHintText"),
+
+      feedbackContainer: document.getElementById("feedbackContainer"),
+      feedbackBanner: document.getElementById("feedbackBanner"),
+      feedbackBannerIcon: document.getElementById("feedbackBannerIcon"),
+      feedbackBannerTitle: document.getElementById("feedbackBannerTitle"),
+      feedbackBannerSub: document.getElementById("feedbackBannerSub"),
+      feedbackPageBadge: document.getElementById("feedbackPageBadge"),
+      explanationCorrectAnswer: document.getElementById("explanationCorrectAnswer"),
+      explanationPagePill: document.getElementById("explanationPagePill"),
+      explanationBodyText: document.getElementById("explanationBodyText"),
+
+      prevQuestionBtn: document.getElementById("prevQuestionBtn"),
+      submitAnswerBtn: document.getElementById("submitAnswerBtn"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      finishScoreBtn: document.getElementById("finishScoreBtn"),
+
+      resultsView: document.getElementById("resultsView"),
+      finalScoreHeadline: document.getElementById("finalScoreHeadline"),
+      finalPercentageBadge: document.getElementById("finalPercentageBadge"),
+      finalPerformanceNote: document.getElementById("finalPerformanceNote"),
+      breakdownGrid: document.getElementById("breakdownGrid"),
+      topicBreakdownSection: document.getElementById("topicBreakdownSection"),
+      topicBreakdownGrid: document.getElementById("topicBreakdownGrid"),
+      wrongCountHeading: document.getElementById("wrongCountHeading"),
+      wrongReviewCards: document.getElementById("wrongReviewCards"),
+      backToQuestionsBtn: document.getElementById("backToQuestionsBtn"),
+      retakeExamBtn: document.getElementById("retakeExamBtn"),
+
+      customModal: document.getElementById("customModal"),
+      customModalTitle: document.getElementById("customModalTitle"),
+      customModalBody: document.getElementById("customModalBody"),
+      customModalActions: document.getElementById("customModalActions")
+    };
+
+    /**
+     * Render Active Question View
+     */
+    function renderCurrentQuestion() {
+      computeScore();
+      const total = QUESTIONS.length;
+      const q = QUESTIONS[state.currentIndex];
+      const submittedTotal = Object.keys(state.submitted).length;
+      const allSubmitted = submittedTotal === total;
+      const selectedIdx = state.selected[q.id];
+      const hasSelection = typeof selectedIdx === "number";
+      const isLocked = Boolean(state.submitted[q.id]);
+
+      // Header Progress Indicators
+      els.questionPositionPill.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      els.submittedCountPill.textContent = `${submittedTotal} / ${total} Answered`;
+      els.liveScorePill.textContent = `Score: ${state.score} / ${submittedTotal}`;
+      els.headerProgressFill.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      if (allSubmitted) {
+        els.viewResultsHeaderBtn.classList.remove("hidden");
+      } else {
+        els.viewResultsHeaderBtn.classList.add("hidden");
+      }
+
+      // Card Header Badges
+      els.cardNumberBadge.textContent = `Question ${q.id} of ${total}`;
+      const diffStyle = getDifficultyStyle(q.difficulty);
+      els.cardDifficultyBadge.textContent = q.difficulty;
+      els.cardDifficultyBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${diffStyle.badgeClass}`;
+
+      if (q.topic) {
+        els.cardTopicBadge.textContent = q.topic;
+        els.cardTopicBadge.classList.remove("hidden");
+      } else {
+        els.cardTopicBadge.classList.add("hidden");
+      }
+
+      if (isLocked) {
+        const isCorrect = selectedIdx === q.correct;
+        els.cardLockStatusBadge.textContent = isCorrect ? "Locked • Correct" : "Locked • Incorrect";
+        els.cardLockStatusBadge.className = isCorrect
+          ? "text-xs font-bold text-emerald-700"
+          : "text-xs font-bold text-rose-700";
+      } else if (hasSelection) {
+        els.cardLockStatusBadge.textContent = `Option ${LETTERS[selectedIdx]} selected (Unlocked)`;
+        els.cardLockStatusBadge.className = "text-xs font-semibold text-blue-700";
+      } else {
+        els.cardLockStatusBadge.textContent = "Select an option below";
+        els.cardLockStatusBadge.className = "text-xs font-medium text-slate-500";
+      }
+
+      // Render Question Stem
+      els.questionStemText.textContent = q.stem;
+
+      // Render Option Buttons
+      els.optionsList.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const letter = LETTERS[idx];
+        const isSelected = selectedIdx === idx;
+        const isCorrectOpt = q.correct === idx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+
+        let cardClass = "option-btn w-full text-left p-4 rounded-xl border flex items-start justify-between gap-3 focus:outline-none ";
+        let badgeClass = "w-7 h-7 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ";
+        let statusTagHtml = "";
+
+        if (!isLocked) {
+          if (isSelected) {
+            cardClass += "border-2 border-indigo-600 bg-indigo-50/75 shadow-2xs focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-indigo-600 text-white";
+            statusTagHtml = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 shrink-0">Selected</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500";
+            badgeClass += "bg-slate-100 text-slate-700 border border-slate-200";
+          }
+        } else {
+          btn.classList.add("cursor-default");
+          if (isCorrectOpt) {
+            cardClass += "border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950";
+            badgeClass += "bg-emerald-600 text-white";
+            statusTagHtml = isSelected
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Your Choice</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>`;
+          } else if (isSelected && !isCorrectOpt) {
+            cardClass += "border-2 border-rose-500 bg-rose-50/90 text-rose-950";
+            badgeClass += "bg-rose-600 text-white";
+            statusTagHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Choice</span>`;
+          } else {
+            cardClass += "border-slate-200 bg-white/75 text-slate-500";
+            badgeClass += "bg-slate-100 text-slate-500 border border-slate-200";
+          }
+        }
+
+        btn.className = cardClass;
+        btn.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <span class="${badgeClass}">${letter}</span>
+            <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(optText)}</span>
+          </div>
+          ${statusTagHtml}
+        `;
+
+        if (!isLocked) {
+          btn.addEventListener("click", () => {
+            state.selected[q.id] = idx;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          });
+        }
+
+        els.optionsList.appendChild(btn);
+      });
+
+      // Pre-Submission Helper Hint vs Post-Submission Explanation Panel
+      if (!isLocked) {
+        els.feedbackContainer.classList.add("hidden");
+        if (hasSelection) {
+          els.selectionHintText.textContent = `Selected Option ${LETTERS[selectedIdx]} — change freely anytime before pressing "Submit Answer".`;
+          els.selectionHintText.className = "text-indigo-700 font-medium";
+        } else {
+          els.selectionHintText.textContent = "Choose an option (A–E), then press Submit Answer to lock and view the explanation.";
+          els.selectionHintText.className = "text-slate-500";
+        }
+      } else {
+        els.selectionHintText.textContent = "";
+        els.feedbackContainer.classList.remove("hidden");
+
+        const isCorrect = selectedIdx === q.correct;
+        const correctLetter = LETTERS[q.correct];
+        const correctOptText = q.options[q.correct];
+
+        if (isCorrect) {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = "Correct";
+          els.feedbackBannerSub.textContent = `Option ${correctLetter} is correct.`;
+        } else {
+          els.feedbackBanner.className = "rounded-xl p-4 border border-rose-300 bg-rose-50 text-rose-950 flex flex-wrap items-center justify-between gap-3";
+          els.feedbackBannerIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0";
+          els.feedbackBannerIcon.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          `;
+          els.feedbackBannerTitle.textContent = `Incorrect — Correct Answer: ${correctLetter}`;
+          els.feedbackBannerSub.textContent = `You chose Option ${LETTERS[selectedIdx]}. Review the explanation and source page below.`;
+        }
+
+        els.feedbackPageBadge.textContent = `Source: ${q.page}`;
+        els.explanationCorrectAnswer.textContent = `${correctLetter}) ${correctOptText}`;
+        els.explanationPagePill.textContent = `Source: ${q.page}`;
+        els.explanationBodyText.textContent = q.explanation;
+      }
+
+      // Bottom Footer Button Visibility & State
+      els.prevQuestionBtn.disabled = state.currentIndex === 0;
+
+      if (!isLocked) {
+        els.submitAnswerBtn.classList.remove("hidden");
+        els.submitAnswerBtn.disabled = !hasSelection;
+        els.nextQuestionBtn.classList.add("hidden");
+        els.finishScoreBtn.classList.add("hidden");
+      } else {
+        els.submitAnswerBtn.classList.add("hidden");
+        const isLastQuestion = state.currentIndex === total - 1;
+        if (isLastQuestion || allSubmitted) {
+          els.finishScoreBtn.classList.remove("hidden");
+          if (!isLastQuestion && allSubmitted) {
+            els.nextQuestionBtn.classList.remove("hidden");
+          } else {
+            els.nextQuestionBtn.classList.add("hidden");
+          }
+        } else {
+          els.finishScoreBtn.classList.add("hidden");
+          els.nextQuestionBtn.classList.remove("hidden");
+        }
+      }
+
+      // Sync Question Grid
+      renderNavigatorGrid();
+    }
+
+    /**
+     * Render Collapsible Navigator Grid
+     */
+    function renderNavigatorGrid() {
+      els.navigatorGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const selectedIdx = state.selected[q.id];
+        const isSubmitted = Boolean(state.submitted[q.id]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+
+        let classes = "h-9 rounded-lg text-xs font-bold border transition flex items-center justify-center focus:outline-none ";
+        if (isSubmitted) {
+          if (selectedIdx === q.correct) {
+            classes += "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 ";
+          } else {
+            classes += "bg-rose-600 text-white border-rose-600 hover:bg-rose-700 ";
+          }
+        } else if (typeof selectedIdx === "number") {
+          classes += "bg-blue-100 text-blue-900 border-blue-400 hover:bg-blue-200 ";
+        } else {
+          classes += "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 ";
+        }
+
+        if (isCurrent) {
+          classes += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+
+        btn.className = classes;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          saveStateToStorage();
+          renderCurrentQuestion();
+        });
+
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Lock & Submit Current Question
+     */
+    function submitCurrentQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      if (state.submitted[q.id]) return;
+      if (typeof state.selected[q.id] !== "number") return;
+
+      state.submitted[q.id] = true;
+      saveStateToStorage();
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Request Transition to Final Score Dashboard
+     */
+    function requestFinalDashboard() {
+      const unsubmittedIndices = [];
+      QUESTIONS.forEach((q, idx) => {
+        if (!state.submitted[q.id]) {
+          unsubmittedIndices.push(idx);
+        }
+      });
+
+      if (unsubmittedIndices.length > 0) {
+        const firstMissingNum = QUESTIONS[unsubmittedIndices[0]].id;
+        showModal({
+          title: "Unsubmitted Questions Remaining",
+          body: `You have answered ${QUESTIONS.length - unsubmittedIndices.length} of ${QUESTIONS.length} questions (${unsubmittedIndices.length} unsubmitted). Unsubmitted questions are counted as incorrect on the final score dashboard.`,
+          actions: [
+            {
+              label: `Jump to Q${firstMissingNum}`,
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition",
+              onClick: () => {
+                state.currentIndex = unsubmittedIndices[0];
+                saveStateToStorage();
+                renderCurrentQuestion();
+              }
+            },
+            {
+              label: "Keep Reviewing",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            },
+            {
+              label: "Finish & View Score",
+              className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition",
+              onClick: showFinalDashboard
+            }
+          ]
+        });
+      } else {
+        showFinalDashboard();
+      }
+    }
+
+    /**
+     * Compute Metrics & Display Final Score Dashboard
+     */
+    function showFinalDashboard() {
+      state.isFinalView = true;
+      saveStateToStorage();
+
+      // Update Header
+      els.headerSubtitle.textContent = "Final Score Report • Difficulty Mastery Breakdown";
+      els.headerStatsGroup.classList.add("hidden");
+      els.headerProgressTrack.classList.add("hidden");
+
+      // Switch Views
+      els.examView.classList.add("hidden");
+      els.resultsView.classList.remove("hidden");
+
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+      let totalUnsubmitted = 0;
+
+      const diffStats = {};
+      DIFFICULTY_LEVELS.forEach((d) => {
+        diffStats[d] = { correct: 0, total: 0 };
+      });
+
+      const topicStats = {};
+      let hasAnyTopic = false;
+
+      const missedQuestions = [];
+
+      QUESTIONS.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const sel = state.selected[q.id];
+        const isCorrect = isSub && sel === q.correct;
+
+        if (!isSub) {
+          totalUnsubmitted++;
+          missedQuestions.push(q);
+        } else if (isCorrect) {
+          totalCorrect++;
+        } else {
+          totalIncorrect++;
+          missedQuestions.push(q);
+        }
+
+        if (!diffStats[q.difficulty]) {
+          diffStats[q.difficulty] = { correct: 0, total: 0 };
+        }
+        diffStats[q.difficulty].total++;
+        if (isCorrect) diffStats[q.difficulty].correct++;
+
+        if (q.topic) {
+          hasAnyTopic = true;
+          if (!topicStats[q.topic]) {
+            topicStats[q.topic] = { correct: 0, total: 0 };
+          }
+          topicStats[q.topic].total++;
+          if (isCorrect) topicStats[q.topic].correct++;
+        }
+      });
+
+      const overallPct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+
+      els.finalScoreHeadline.textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      els.finalPercentageBadge.textContent = `${overallPct}%`;
+
+      if (overallPct >= 85) {
+        els.finalPerformanceNote.textContent = "Exceptional mastery across all difficulty tiers.";
+      } else if (overallPct >= 70) {
+        els.finalPerformanceNote.textContent = "Solid performance. Review the missed questions below to close remaining gaps.";
+      } else {
+        els.finalPerformanceNote.textContent = "Review each missed question and its source page reference below before retaking the exam.";
+      }
+
+      // Render Difficulty Breakdown Cards + Overall Response Summary Card
+      const activeDiffEntries = Object.entries(diffStats).filter(([, s]) => s.total > 0);
+      const totalCardsCount = activeDiffEntries.length + 1;
+      els.breakdownGrid.className = totalCardsCount >= 4
+        ? "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-slate-200"
+        : "p-5 sm:p-7 bg-slate-50 grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-slate-200";
+
+      els.breakdownGrid.innerHTML = "";
+      activeDiffEntries.forEach(([diffName, stats]) => {
+        const dPct = Math.round((stats.correct / stats.total) * 100);
+        const st = getDifficultyStyle(diffName);
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(diffName)}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold ${st.pillClass}">${stats.total} Total</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <p class="text-xl font-extrabold text-slate-900">${stats.correct} / ${stats.total}</p>
+            <span class="text-xs font-bold ${st.pctClass}">${dPct}%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+            <div class="${st.barClass} h-2 rounded-full transition-all duration-500" style="width: ${dPct}%"></div>
+          </div>
+        `;
+        els.breakdownGrid.appendChild(card);
+      });
+
+      const responseCard = document.createElement("div");
+      responseCard.className = "bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between";
+      responseCard.innerHTML = `
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Response Breakdown</span>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Correct Answers</span>
+            <span class="font-bold text-emerald-700">${totalCorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Incorrect Answers</span>
+            <span class="font-bold text-rose-600">${totalIncorrect}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium">Unsubmitted</span>
+            <span class="font-bold text-slate-500">${totalUnsubmitted}</span>
+          </div>
+        </div>
+      `;
+      els.breakdownGrid.appendChild(responseCard);
+
+      // Render Topic Breakdown Cards if present
+      if (hasAnyTopic) {
+        els.topicBreakdownSection.classList.remove("hidden");
+        els.topicBreakdownGrid.innerHTML = "";
+        Object.entries(topicStats).forEach(([topicName, stats]) => {
+          if (stats.total === 0) return;
+          const pct = Math.round((stats.correct / stats.total) * 100);
+          const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-teal-500" : "bg-rose-500";
+          const card = document.createElement("div");
+          card.className = "rounded-xl border border-slate-200 bg-slate-50/70 p-3.5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(topicName)}</span>
+              <span class="text-xs font-extrabold text-slate-900 shrink-0">${stats.correct}/${stats.total} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          `;
+          els.topicBreakdownGrid.appendChild(card);
+        });
+      } else {
+        els.topicBreakdownSection.classList.add("hidden");
+      }
+
+      els.wrongCountHeading.textContent = missedQuestions.length;
+
+      // Render "Questions You Got Wrong" List
+      renderWrongQuestionsList(missedQuestions);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Render Dedicated "Questions You Got Wrong" Review List
+     */
+    function renderWrongQuestionsList(missedQuestions) {
+      els.wrongReviewCards.innerHTML = "";
+
+      if (missedQuestions.length === 0) {
+        els.wrongReviewCards.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h4 class="text-xl font-extrabold text-emerald-950">Perfect Score — ${QUESTIONS.length} / ${QUESTIONS.length} (100%)!</h4>
+            <p class="text-sm text-emerald-800 max-w-lg mx-auto">
+              You answered every single question correctly. Click "Return to Questions" above anytime to review all ${QUESTIONS.length} items.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      missedQuestions.forEach((q) => {
+        const isSub = Boolean(state.submitted[q.id]);
+        const selIdx = state.selected[q.id];
+        const correctLetter = LETTERS[q.correct];
+        const diffStyle = getDifficultyStyle(q.difficulty);
+
+        const statusPillHtml = isSub
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">✕ Incorrect</span>`
+          : `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">Unsubmitted</span>`;
+
+        const diffPillHtml = `<span class="px-2.5 py-1 rounded-md text-xs font-bold ${diffStyle.pillClass}">${escapeHtml(q.difficulty)}</span>`;
+        const topicPillHtml = q.topic
+          ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(q.topic)}</span>`
+          : "";
+
+        const userWrongRowHtml = isSub
+          ? `
+            <div class="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/90 text-rose-950 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white">${LETTERS[selIdx]}</span>
+                <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[selIdx])}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">✕ Your Answer</span>
+            </div>
+          `
+          : `
+            <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 text-amber-950 text-xs sm:text-sm font-semibold">
+              No answer was submitted for this question.
+            </div>
+          `;
+
+        const correctRowHtml = `
+          <div class="p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-950 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white">${correctLetter}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed">${escapeHtml(q.options[q.correct])}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">✓ Correct Answer</span>
+          </div>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden";
+        card.innerHTML = `
+          <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">Question ${q.id}</span>
+              ${diffPillHtml}
+              ${topicPillHtml}
+            </div>
+            <div>
+              ${statusPillHtml}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <p class="text-base text-slate-900 font-medium leading-relaxed mb-5">${escapeHtml(q.stem)}</p>
+
+            <div class="space-y-2.5 mb-5">
+              ${userWrongRowHtml}
+              ${correctRowHtml}
+            </div>
+
+            <!-- Explanation & Page Reference -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-sm">
+              <p class="text-slate-700 leading-relaxed flex-1">
+                <span class="font-bold text-slate-900">Explanation:</span> ${escapeHtml(q.explanation)}
+              </p>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shrink-0 self-start">
+                Source: ${escapeHtml(q.page)}
+              </span>
+            </div>
+          </div>
+        `;
+
+        els.wrongReviewCards.appendChild(card);
+      });
+    }
+
+    /**
+     * Return from Results Dashboard to Single-Question Review
+     */
+    function returnToQuestionView() {
+      state.isFinalView = false;
+      saveStateToStorage();
+      els.headerSubtitle.textContent = EXAM_SUBTITLE;
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Reset Exam State & Clear localStorage
+     */
+    function resetExamCompletely() {
+      state.currentIndex = 0;
+      state.selected = {};
+      state.submitted = {};
+      state.score = 0;
+      state.isFinalView = false;
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        showStorageError();
+      }
+
+      els.resBanner.classList.add("hidden");
+      els.headerSubtitle.textContent = EXAM_SUBTITLE;
+      els.headerStatsGroup.classList.remove("hidden");
+      els.headerProgressTrack.classList.remove("hidden");
+
+      els.resultsView.classList.add("hidden");
+      els.examView.classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Custom Modal Dialog (No browser alert/confirm)
+     */
+    function showModal({ title, body, actions }) {
+      els.customModalTitle.textContent = title;
+      els.customModalBody.textContent = body;
+      els.customModalActions.innerHTML = "";
+
+      actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = act.label;
+        btn.className = act.className;
+        btn.addEventListener("click", () => {
+          hideModal();
+          if (act.onClick) act.onClick();
+        });
+        els.customModalActions.appendChild(btn);
+      });
+
+      els.customModal.classList.remove("hidden");
+    }
+
+    function hideModal() {
+      els.customModal.classList.add("hidden");
+    }
+
+    /**
+     * Escape HTML Entities Safely
+     */
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Event Listeners
+     */
+    els.toggleNavigatorBtn.addEventListener("click", () => {
+      state.isNavigatorOpen = !state.isNavigatorOpen;
+      els.toggleNavigatorBtn.setAttribute("aria-expanded", String(state.isNavigatorOpen));
+      if (state.isNavigatorOpen) {
+        els.navigatorDrawer.classList.remove("hidden");
+        els.toggleNavigatorLabel.textContent = `Hide Grid (1–${QUESTIONS.length})`;
+      } else {
+        els.navigatorDrawer.classList.add("hidden");
+        els.toggleNavigatorLabel.textContent = `Question Grid (1–${QUESTIONS.length})`;
+      }
+    });
+
+    els.prevQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.submitAnswerBtn.addEventListener("click", submitCurrentQuestion);
+
+    els.nextQuestionBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    els.finishScoreBtn.addEventListener("click", requestFinalDashboard);
+    els.viewResultsHeaderBtn.addEventListener("click", showFinalDashboard);
+    els.backToQuestionsBtn.addEventListener("click", returnToQuestionView);
+
+    els.topResetBtn.addEventListener("click", () => {
+      showModal({
+        title: "Restart Exam & Clear Progress?",
+        body: "This will delete all selected answers, locked results, and saved progress from your browser and restart from Question 1.",
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Restart Exam",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.retakeExamBtn.addEventListener("click", () => {
+      showModal({
+        title: "Retake Exam from Question 1?",
+        body: `Your previous score and saved answers will be cleared so you can take the full ${QUESTIONS.length}-question exam fresh.`,
+        actions: [
+          {
+            label: "Cancel",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          },
+          {
+            label: "Retake Exam",
+            className: "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition",
+            onClick: resetExamCompletely
+          }
+        ]
+      });
+    });
+
+    els.customModal.addEventListener("click", (e) => {
+      if (e.target === els.customModal) hideModal();
+    });
+
+    /**
+     * Keyboard Shortcuts:
+     * - A–E or 1–5: Select option (when unsubmitted)
+     * - Enter: Submit Answer (when unsubmitted & selected) or advance / finish (when submitted)
+     * - ArrowLeft / ArrowRight: Move between questions
+     */
+    document.addEventListener("keydown", (e) => {
+      if (!els.customModal.classList.contains("hidden")) {
+        if (e.key === "Escape") hideModal();
+        return;
+      }
+      if (state.isFinalView) return;
+
+      const q = QUESTIONS[state.currentIndex];
+      const isLocked = Boolean(state.submitted[q.id]);
+      const key = e.key.toUpperCase();
+
+      if (!isLocked) {
+        if (LETTERS.includes(key)) {
+          state.selected[q.id] = LETTERS.indexOf(key);
+          saveStateToStorage();
+          renderCurrentQuestion();
+          return;
+        }
+        if (["1", "2", "3", "4", "5"].includes(e.key)) {
+          const numIdx = Number(e.key) - 1;
+          if (numIdx < q.options.length) {
+            state.selected[q.id] = numIdx;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          }
+          return;
+        }
+      }
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!isLocked && typeof state.selected[q.id] === "number") {
+          submitCurrentQuestion();
+        } else if (isLocked) {
+          const allSubmitted = Object.keys(state.submitted).length === QUESTIONS.length;
+          if (state.currentIndex === QUESTIONS.length - 1 || allSubmitted) {
+            requestFinalDashboard();
+          } else {
+            state.currentIndex++;
+            saveStateToStorage();
+            renderCurrentQuestion();
+          }
+        }
+      } else if (e.key === "ArrowRight" && state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+        state.currentIndex--;
+        saveStateToStorage();
+        renderCurrentQuestion();
+      }
+    });
+
+    // Initialize Application
+    const hasSavedProgress = loadStateFromStorage();
+    if (hasSavedProgress) {
+      const doneCount = Object.keys(state.submitted).length;
+      els.resText.textContent = `Saved progress found: Question ${state.currentIndex + 1} of ${QUESTIONS.length} (Score: ${state.score} / ${doneCount}).`;
+      els.resBanner.classList.remove("hidden");
+      els.resBtn.addEventListener("click", () => {
+        els.resBanner.classList.add("hidden");
+        if (state.isFinalView) {
+          showFinalDashboard();
+        } else {
+          renderCurrentQuestion();
+        }
+      });
+    }
+    if (state.isFinalView) {
+      showFinalDashboard();
+    } else {
+      renderCurrentQuestion();
+    }
+  </script>
+</body>
+</html>
